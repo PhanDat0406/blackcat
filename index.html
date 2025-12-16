@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>cat heart</title>
+    <style>
+        body {
+            background-color: #b3ccf5;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        .canvas {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Thân mèo */
+        .cat {
+            width: 100px;
+            height: 130px;
+            background-color: black;
+            border-radius: 45% 45% 10% 10%;
+            position: relative;
+            transition: transform 0.2s;
+            z-index: 10;
+        }
+
+        .cat:active { transform: scale(0.95); }
+
+        /* Tai mèo */
+        .ear {
+            width: 0; height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-bottom: 30px solid black;
+            position: absolute;
+            top: -15px;
+        }
+        .ear.left { left: 10px; transform: rotate(-15deg); }
+        .ear.right { right: 10px; transform: rotate(15deg); }
+
+        /* Mắt mèo và con ngươi */
+        .eyes {
+            display: flex;
+            justify-content: space-around;
+            width: 70px;
+            margin: 40px auto 0;
+        }
+        .eye {
+            width: 18px;
+            height: 18px;
+            background-color: #d4f886;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+        .pupil {
+            width: 8px;
+            height: 8px;
+            background-color: black;
+            border-radius: 50%;
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            transition: 0.1s;
+        }
+
+        /* Đuôi mèo có chuyển động */
+        .tail {
+            width: 80px;
+            height: 15px;
+            background-color: black;
+            position: absolute;
+            bottom: 15px;
+            right: -60px;
+            border-radius: 0 15px 15px 0;
+            transform-origin: left center;
+            animation: wag 2s infinite ease-in-out;
+        }
+
+        @keyframes wag {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(15deg); }
+        }
+
+        /* CSS cho trái tim được tạo ra từ JS */
+        .floating-heart {
+            position: absolute;
+            pointer-events: none;
+            font-size: 20px;
+            animation: flyUp 1.5s forwards linear;
+            z-index: 5;
+        }
+
+        @keyframes flyUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-200px) translateX(20px) scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="canvas">
+        <div class="cat" id="cat">
+            <div class="ear left"></div>
+            <div class="ear right"></div>
+            <div class="eyes">
+                <div class="eye"><div class="pupil" id="p1"></div></div>
+                <div class="eye"><div class="pupil" id="p2"></div></div>
+            </div>
+            <div class="tail"></div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Hiệu ứng mắt nhìn theo chuột
+        document.addEventListener('mousemove', (e) => {
+            const pupils = document.querySelectorAll('.pupil');
+            pupils.forEach(pupil => {
+                // Lấy vị trí tâm của mắt
+                const rect = pupil.parentElement.getBoundingClientRect();
+                const eyeX = rect.left + rect.width / 2;
+                const eyeY = rect.top + rect.height / 2;
+                
+                // Tính toán góc và khoảng cách di chuyển (giới hạn trong vòng tròn mắt)
+                const angle = Math.atan2(e.clientY - eyeY, e.clientX - eyeX);
+                const distance = 4; // Độ nhạy di chuyển của con ngươi
+                
+                const moveX = Math.cos(angle) * distance;
+                const moveY = Math.sin(angle) * distance;
+                
+                pupil.style.transform = `translate(${moveX}px, ${moveY}px)`;
+            });
+        });
+
+        // 2. Hiệu ứng Click bắn ra trái tim
+        const cat = document.getElementById('cat');
+        cat.addEventListener('mousedown', (e) => {
+            for(let i = 0; i < 5; i++) {
+                createHeart(e.clientX, e.clientY);
+            }
+        });
+
+        function createHeart(x, y) {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.className = 'floating-heart';
+            
+            // Random vị trí xuất hiện quanh điểm click
+            const offset = (Math.random() - 0.5) * 50;
+            heart.style.left = (x + offset) + 'px';
+            heart.style.top = (y - 50) + 'px';
+            
+            // Random thời gian bay
+            heart.style.animationDuration = (Math.random() * 1 + 1) + 's';
+            
+            document.body.appendChild(heart);
+            
+            // Xóa trái tim sau khi bay xong để nhẹ máy
+            setTimeout(() => {
+                heart.remove();
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
